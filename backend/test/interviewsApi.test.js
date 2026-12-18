@@ -7,6 +7,7 @@ import app from '../src/app.js';
 import ApplicationActivity from '../src/models/ApplicationActivity.js';
 import Interview from '../src/models/Interview.js';
 import JobApplication from '../src/models/JobApplication.js';
+import User from '../src/models/User.js';
 
 const testEnvPath = fileURLToPath(new URL('../.env.test', import.meta.url));
 const testEnv = dotenv.config({ path: testEnvPath, override: true });
@@ -26,34 +27,84 @@ if (!/(?:^|[_-])test(?:$|[_-])/i.test(databaseName)) {
 let server;
 let baseUrl;
 const applicationIds = [];
+let authCookie;
+let testUserId;
+let secondAuthCookie;
+let secondTestUserId;
 
 before(async () => {
   await mongoose.connect(testUri);
+
   server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
   baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+  const response = await fetch(`${baseUrl}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'Interview Test User',
+      email: `interview-test-${Date.now()}@example.com`,
+      password: 'InterviewTest123!',
+    }),
+  });
+
+  assert.equal(response.status, 201);
+
+  const payload = await response.json();
+  testUserId = payload.user.id;
+  authCookie = response.headers.get('set-cookie').split(';')[0];
+    const secondResponse = await fetch(`${baseUrl}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'Second Interview Test User',
+      email: `interview-test-second-${Date.now()}@example.com`,
+      password: 'InterviewTest123!',
+    }),
+  });
+
+  assert.equal(secondResponse.status, 201);
+
+  const secondPayload = await secondResponse.json();
+  secondTestUserId = secondPayload.user.id;
+  secondAuthCookie = secondResponse.headers.get('set-cookie').split(';')[0];
 });
 
 after(async () => {
+  if (server) {
+    await new Promise((resolve, reject) => {
+      server.close((error) => error ? reject(error) : resolve());
+    });
+  }
+
   if (applicationIds.length > 0) {
     await Promise.all([
-      Interview.deleteMany({ application: { $in: applicationIds } }),
       ApplicationActivity.deleteMany({ applicationId: { $in: applicationIds } }),
       JobApplication.deleteMany({ _id: { $in: applicationIds } }),
     ]);
   }
-  if (server) await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+
+  if (testUserId) {
+    await User.deleteOne({ _id: testUserId });
+  }
+  if (secondTestUserId) {
+    await User.deleteOne({ _id: secondTestUserId });
+  }
+
   await mongoose.disconnect();
 });
 
-async function request(path, options) {
+async function request(path, options, cookie = authCookie) {
   const response = await fetch(`${baseUrl}${path}`, {
     ...options,
     headers: {
       ...(options?.body ? { 'Content-Type': 'application/json' } : {}),
+     Cookie: cookie,
       ...options?.headers,
     },
   });
+
   return { response, payload: await response.json() };
 }
 
@@ -179,4 +230,198 @@ test('interview filters and request fields are validated', async () => {
 
   const { response: invalidUpcoming } = await request('/api/interviews?upcoming=yes');
   assert.equal(invalidUpcoming.status, 400);
+});
+
+test('users cannot access or modify another users interviews', async () => {
+  // Account 1 creates an application.
+  const { response: appResponse, payload: appPayload } = await request(
+    '/api/applications',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        companyName: 'Private Interview Company',
+        jobTitle: 'Software Engineer',
+        applicationDate: '2026-12-18',
+        status: 'Applied',
+      }),
+    },
+  );
+
+  assert.equal(appResponse.status, 201);
+
+  const applicationId = appPayload.application._id;
+  applicationIds.push(applicationId);
+
+  // Account 1 schedules an interview.
+  const { response: createResponse, payload: createPayload } = await request(
+    '/api/interviews',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        applicationId,
+        scheduledAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        type: 'Video Call',
+      }),
+    },
+  );
+
+  assert.equal(createResponse.status, 201);
+
+  const interviewId = createPayload.interview._id;
+
+  // Account 2 cannot view Account 1's interview.
+  const { response: getResponse } = await request(
+    `/api/interviews/${interviewId}`,
+    { method: 'GET' },
+    secondAuthCookie,
+  );
+  assert.equal(getResponse.status, 404);
+
+  // Account 2 cannot update Account 1's interview.
+  const { response: updateResponse } = await request(
+    `/api/interviews/${interviewId}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ type: 'In-person' }),
+    },
+    secondAuthCookie,
+  );
+  assert.equal(updateResponse.status, 404);
+
+  // Account 2 cannot delete Account 1's interview.
+  const { response: deleteResponse } = await request(
+    `/api/interviews/${interviewId}`,
+    { method: 'DELETE' },
+    secondAuthCookie,
+  );
+  assert.equal(deleteResponse.status, 404);
+
+  // Account 2 cannot schedule an interview using Account 1's application.
+  const { response: foreignApplicationResponse } = await request(
+    '/api/interviews',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        applicationId,
+        scheduledAt: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
+        type: 'Phone Call',
+      }),
+    },
+    secondAuthCookie,
+  );
+  assert.equal(foreignApplicationResponse.status, 404);
+
+  // Account 1's interview remains intact.
+  assert.ok(await Interview.exists({
+    _id: interviewId,
+    user: testUserId,
+  }));
+});
+
+test('interview lists only return records belonging to the authenticated user', async () => {
+  const { response: appResponse, payload: appPayload } = await request(
+    '/api/applications',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        companyName: 'Listing Isolation Company',
+        jobTitle: 'Java Developer',
+        applicationDate: '2026-12-18',
+        status: 'Applied',
+      }),
+    },
+  );
+
+  assert.equal(appResponse.status, 201);
+
+  const applicationId = appPayload.application._id;
+  applicationIds.push(applicationId);
+
+  const { response: createResponse, payload: createPayload } = await request(
+    '/api/interviews',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        applicationId,
+        scheduledAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        type: 'Video Call',
+      }),
+    },
+  );
+
+  assert.equal(createResponse.status, 201);
+
+  const interviewId = createPayload.interview._id;
+
+  const { response: firstResponse, payload: firstPayload } =
+    await request('/api/interviews');
+
+  assert.equal(firstResponse.status, 200);
+  assert.ok(firstPayload.interviews.some(
+    (interview) => interview._id === interviewId,
+  ));
+
+  const { response: secondResponse, payload: secondPayload } =
+    await request('/api/interviews', {}, secondAuthCookie);
+
+  assert.equal(secondResponse.status, 200);
+  assert.ok(!secondPayload.interviews.some(
+    (interview) => interview._id === interviewId,
+  ));
+});
+
+test('users cannot inject ownership fields when creating or updating interviews', async () => {
+  const applicationResponse = await request('/api/applications', {
+    method: 'POST',
+    body: JSON.stringify({
+      companyName: 'Interview Ownership Test',
+      jobTitle: 'Developer',
+      applicationDate: '2026-12-18',
+      status: 'Applied',
+    }),
+  });
+
+  assert.equal(applicationResponse.response.status, 201);
+
+  const applicationId = applicationResponse.payload.application._id;
+
+  const createResponse = await request('/api/interviews', {
+    method: 'POST',
+    body: JSON.stringify({
+      applicationId,
+      scheduledAt: '2026-12-25T10:00:00.000Z',
+      type: 'Video Call',
+      user: secondTestUserId,
+    }),
+  });
+
+  assert.equal(createResponse.response.status, 400);
+
+  const validResponse = await request('/api/interviews', {
+    method: 'POST',
+    body: JSON.stringify({
+      applicationId,
+      scheduledAt: '2026-12-25T10:00:00.000Z',
+      type: 'Video Call',
+    }),
+  });
+
+  assert.equal(validResponse.response.status, 201);
+
+  const interviewId = validResponse.payload.interview._id;
+
+  const updateResponse = await request(
+    `/api/interviews/${interviewId}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({
+        userId: secondTestUserId,
+      }),
+    },
+  );
+
+  assert.equal(updateResponse.response.status, 400);
+
+  const interview = await Interview.findById(interviewId);
+  assert.equal(interview.user.toString(), testUserId);
 });

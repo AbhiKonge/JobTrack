@@ -3,7 +3,13 @@ import mongoose from 'mongoose';
 export const ACTIVITY_TYPES = ['created', 'updated', 'deleted'];
 
 const applicationActivitySchema = new mongoose.Schema(
-  {
+    {
+      user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true,
+    },
     activityType: { type: String, required: true, enum: ACTIVITY_TYPES },
     applicationId: {
       type: mongoose.Schema.Types.ObjectId,

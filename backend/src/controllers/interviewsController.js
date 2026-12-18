@@ -68,7 +68,7 @@ function validateApplicationId(value) {
 
 export async function listInterviews(request, response, next) {
   try {
-    const filter = {};
+    const filter = { user: request.userId };
     if (request.query.applicationId) {
       validateApplicationId(request.query.applicationId);
       filter.application = request.query.applicationId;
@@ -111,7 +111,10 @@ export async function getInterview(request, response, next) {
     if (!mongoose.isValidObjectId(request.params.id)) {
       throw createHttpError(400, 'Interview ID is invalid.');
     }
-    const interview = await Interview.findById(request.params.id)
+    const interview = await Interview.findOne({
+  _id: request.params.id,
+  user: request.userId,
+})
       .populate('application', 'companyName jobTitle');
     if (!interview) throw createHttpError(404, 'Interview not found.');
     response.json({ interview });
@@ -130,15 +133,23 @@ export async function createInterview(request, response, next) {
     session = await mongoose.startSession();
     let interviewId;
     await session.withTransaction(async () => {
-      const application = await JobApplication.findById(values.application).session(session);
+      const application = await JobApplication.findOne({
+  _id: values.application,
+  user: request.userId,
+}).session(session);
       if (!application) throw createHttpError(404, 'Application not found.');
-      const interview = new Interview(values);
+      const interview = new Interview({
+        ...values,
+        user: request.userId,
+      });
       await interview.save({ session });
       interviewId = interview._id;
     });
 
-    const interview = await Interview.findById(interviewId)
-      .populate('application', 'companyName jobTitle');
+    const interview = await Interview.findOne({
+  _id: interviewId,
+  user: request.userId,
+}).populate('application', 'companyName jobTitle');
     response.status(201).json({ interview });
   } catch (error) {
     next(error);
@@ -160,18 +171,26 @@ export async function updateInterview(request, response, next) {
 
     session = await mongoose.startSession();
     await session.withTransaction(async () => {
-      const interview = await Interview.findById(request.params.id).session(session);
+      const interview = await Interview.findOne({
+  _id: request.params.id,
+  user: request.userId,
+}).session(session);
       if (!interview) throw createHttpError(404, 'Interview not found.');
       if (updates.application) {
-        const application = await JobApplication.findById(updates.application).session(session);
+        const application = await JobApplication.findOne({
+  _id: updates.application,
+  user: request.userId,
+}).session(session);
         if (!application) throw createHttpError(404, 'Application not found.');
       }
       interview.set(updates);
       await interview.save({ session });
     });
 
-    const interview = await Interview.findById(request.params.id)
-      .populate('application', 'companyName jobTitle');
+    const interview = await Interview.findOne({
+  _id: request.params.id,
+  user: request.userId,
+}).populate('application', 'companyName jobTitle');
     response.json({ interview });
   } catch (error) {
     next(error);
@@ -189,7 +208,10 @@ export async function deleteInterview(request, response, next) {
 
     session = await mongoose.startSession();
     await session.withTransaction(async () => {
-      const result = await Interview.deleteOne({ _id: request.params.id }, { session });
+      const result = await Interview.deleteOne({
+  _id: request.params.id,
+  user: request.userId,
+}, { session });
       if (result.deletedCount === 0) throw createHttpError(404, 'Interview not found.');
     });
     response.json({ message: 'Interview deleted.' });

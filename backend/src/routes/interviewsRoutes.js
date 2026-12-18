@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { requireAuth } from '../middleware/requireAuth.js';
 import {
   createInterview,
   deleteInterview,
@@ -9,7 +10,10 @@ import {
 
 const router = Router();
 
+router.use(requireAuth);
+
 router.route('/').get(listInterviews).post(createInterview);
+
 router
   .route('/:id')
   .get(getInterview)

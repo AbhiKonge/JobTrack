@@ -98,7 +98,7 @@ test('registration normalizes email, stores a bcrypt hash, and rejects duplicate
   assert.match(setCookie, /^jobtrack_token=/);
   assert.match(setCookie, /HttpOnly/i);
   assert.match(setCookie, /SameSite=Lax/i);
-  assert.match(setCookie, /Path=\/api\/auth/i);
+  assert.match(setCookie, /Path=\/api(?:;|$)/i);
   assert.match(setCookie, /Max-Age=3600/i);
 
   const storedUser = await User.findById(payload.user.id).select('+passwordHash');
@@ -184,7 +184,7 @@ test('/me requires a valid cookie and logout expires the cookie', async () => {
   assert.ok(new Date(expires[1]).getTime() < Date.now(), 'logout should expire the cookie in the past');
   assert.match(setCookie, /HttpOnly/i);
   assert.match(setCookie, /SameSite=Lax/i);
-  assert.match(setCookie, /Path=\/api\/auth/i);
+  assert.match(setCookie, /Path=\/api(?:;|$)/i);
 });
 
 test('CORS allows the configured frontend origin with credentials', async () => {
@@ -217,5 +217,89 @@ test('auth cookies are Secure for production and cross-site SameSite settings', 
     else process.env.NODE_ENV = originalNodeEnv;
     if (originalSameSite == null) delete process.env.AUTH_COOKIE_SAME_SITE;
     else process.env.AUTH_COOKIE_SAME_SITE = originalSameSite;
+  }
+});
+
+test('state-changing requests reject untrusted origins', async () => {
+  const untrustedRegistration = await request('/api/auth/register', {
+    method: 'POST',
+    headers: {
+      Origin: 'https://attacker.example',
+    },
+    body: JSON.stringify(identity()),
+  });
+
+  assert.equal(untrustedRegistration.response.status, 403);
+  assert.equal(
+    untrustedRegistration.payload.message,
+    'Request origin is not allowed.',
+  );
+
+  const untrustedDelete = await request('/api/applications/507f1f77bcf86cd799439011', {
+    method: 'DELETE',
+    headers: {
+      Origin: 'https://attacker.example',
+    },
+  });
+
+  assert.equal(untrustedDelete.response.status, 403);
+});
+
+test('trusted origins and requests without Origin pass origin validation', async () => {
+  const trustedRegistration = await request('/api/auth/register', {
+    method: 'POST',
+    headers: {
+      Origin: 'http://localhost:5173',
+    },
+    body: JSON.stringify(identity()),
+  });
+
+  assert.equal(trustedRegistration.response.status, 201);
+  createdUserIds.push(trustedRegistration.payload.user.id);
+
+  const trustedProtectedRequest = await request('/api/applications', {
+    method: 'POST',
+    headers: {
+      Origin: 'http://localhost:5173',
+    },
+    body: JSON.stringify({}),
+  });
+
+  // Trusted origin passes CSRF validation; authentication is still required.
+  assert.equal(trustedProtectedRequest.response.status, 401);
+
+  const noOriginRequest = await request('/api/applications', {
+    method: 'POST',
+    body: JSON.stringify({}),
+  });
+
+  // Non-browser clients without Origin pass this check but still need authentication.
+  assert.equal(noOriginRequest.response.status, 401);
+});
+
+test('all application, activity, and interview routes require authentication', async () => {
+  const protectedRoutes = [
+    { path: '/api/applications', method: 'GET' },
+    { path: '/api/applications', method: 'POST' },
+    { path: '/api/activities', method: 'GET' },
+    { path: '/api/interviews', method: 'GET' },
+    { path: '/api/interviews', method: 'POST' },
+  ];
+
+  for (const route of protectedRoutes) {
+    const { response, payload } = await request(route.path, {
+      method: route.method,
+      ...(route.method === 'POST'
+        ? { body: JSON.stringify({}) }
+        : {}),
+    });
+
+    assert.equal(
+      response.status,
+      401,
+      `${route.method} ${route.path} should require authentication`,
+    );
+
+    assert.ok(payload.message);
   }
 });

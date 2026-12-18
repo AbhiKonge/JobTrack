@@ -6,7 +6,6 @@ export function notFoundHandler(request, _response, next) {
 
 export function errorHandler(error, _request, response, next) {
   if (response.headersSent) return next(error);
-
   if (error.name === 'ValidationError') {
     const details = Object.fromEntries(
       Object.entries(error.errors).map(([field, value]) => [field, value.message]),

@@ -18,7 +18,7 @@ export async function listActivities(request, response, next) {
       throw createHttpError(400, 'limit must be an integer between 1 and 100.');
     }
 
-    const filter = {};
+   const filter = {user: request.userId,};
     if (request.query.applicationId) {
       if (!mongoose.isValidObjectId(request.query.applicationId)) {
         throw createHttpError(400, 'Application ID is invalid.');

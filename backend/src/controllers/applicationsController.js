@@ -91,7 +91,7 @@ export async function listApplications(request, response, next) {
       throw createHttpError(400, 'status must be Applied, Interview, Offer, or Rejected.');
     }
 
-    const filter = {};
+    const filter = { user: request.userId };
     if (status) filter.status = status;
 
     const searchText = String(search).trim().slice(0, 100);
@@ -116,7 +116,10 @@ export async function getApplication(request, response, next) {
     if (!mongoose.isValidObjectId(request.params.id)) {
       throw createHttpError(400, 'Application ID is invalid.');
     }
-    const application = await JobApplication.findById(request.params.id);
+    const application = await JobApplication.findOne({
+      _id: request.params.id,
+      user: request.userId,
+    });
     if (!application) throw createHttpError(404, 'Application not found.');
     response.json({ application });
   } catch (error) {
@@ -130,9 +133,13 @@ export async function createApplication(request, response, next) {
     session = await mongoose.startSession();
     let application;
     await session.withTransaction(async () => {
-      application = new JobApplication(parseApplicationBody(request.body));
+     application = new JobApplication({
+      ...parseApplicationBody(request.body),
+      user: request.userId,
+    });
       await application.save({ session });
       await ApplicationActivity.create([{
+        user: request.userId,
         activityType: 'created',
         applicationId: application._id,
         companyName: application.companyName,
@@ -161,14 +168,18 @@ export async function updateApplication(request, response, next) {
 
     let application;
     await session.withTransaction(async () => {
-      application = await JobApplication.findById(request.params.id).session(session);
+     application = await JobApplication.findOne({
+  _id: request.params.id,
+  user: request.userId,
+}).session(session);
       if (!application) throw createHttpError(404, 'Application not found.');
 
       for (const [field, value] of Object.entries(updates)) {
         application.set(field, value);
       }
       await application.save({ session });
-      await ApplicationActivity.create([{
+     await ApplicationActivity.create([{
+        user: request.userId,
         activityType: 'updated',
         applicationId: application._id,
         companyName: application.companyName,
@@ -191,12 +202,23 @@ export async function deleteApplication(request, response, next) {
       throw createHttpError(400, 'Application ID is invalid.');
     }
     await session.withTransaction(async () => {
-      const application = await JobApplication.findById(request.params.id).session(session);
+      const application = await JobApplication.findOne({
+  _id: request.params.id,
+  user: request.userId,
+}).session(session);
       if (!application) throw createHttpError(404, 'Application not found.');
 
-      await JobApplication.deleteOne({ _id: application._id }, { session });
-      await Interview.deleteMany({ application: application._id }, { session });
+      await JobApplication.deleteOne({
+        _id: application._id,
+        user: request.userId,
+      }, { session });
+
+      await Interview.deleteMany({
+        application: application._id,
+        user: request.userId,
+      }, { session });
       await ApplicationActivity.create([{
+        user: request.userId,
         activityType: 'deleted',
         applicationId: application._id,
         companyName: application.companyName,

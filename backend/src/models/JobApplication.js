@@ -12,6 +12,12 @@ export const EMPLOYMENT_TYPES = [
 
 const jobApplicationSchema = new mongoose.Schema(
   {
+        user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true,
+    },
     companyName: { type: String, required: true, trim: true, maxlength: 120 },
     jobTitle: { type: String, required: true, trim: true, maxlength: 160 },
     jobDescription: { type: String, trim: true, maxlength: 10000 },

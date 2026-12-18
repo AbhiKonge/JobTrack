@@ -4,6 +4,12 @@ export const INTERVIEW_TYPES = ['Video Call', 'Phone Call', 'In-person', 'Other'
 
 const interviewSchema = new mongoose.Schema(
   {
+    user: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: true,
+    index: true,
+  },
     application: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'JobApplication',

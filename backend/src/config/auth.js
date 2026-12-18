@@ -29,7 +29,7 @@ export function getCookieOptions() {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production' || sameSite === 'none',
     sameSite,
-    path: '/api/auth',
+    path: '/api',
     maxAge: getTokenTtlSeconds() * 1000,
   };
 }

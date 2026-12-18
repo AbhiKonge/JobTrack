@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { requireAuth } from '../middleware/requireAuth.js';
 import {
   createApplication,
   deleteApplication,
@@ -9,7 +10,10 @@ import {
 
 const router = Router();
 
+router.use(requireAuth);
+
 router.route('/').get(listApplications).post(createApplication);
+
 router
   .route('/:id')
   .get(getApplication)
