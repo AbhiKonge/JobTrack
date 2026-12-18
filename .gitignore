@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Local environment files (keep example templates)
+.env
+.env.*
+!.env.example
+backend/.env.test
+
+# Build output
+dist/
+build/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Editor and operating system files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# CodeZero planning files
+.code0/

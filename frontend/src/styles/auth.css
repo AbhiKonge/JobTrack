@@ -1,0 +1,238 @@
+
+/* Authentication pages */
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 18px;
+  background:
+    radial-gradient(circle at 10% 10%, #e5ecff 0, transparent 35%),
+    linear-gradient(135deg, #879edf, #ecf2ff);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 38px;
+  border: 1px solid #edf0f5;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 15px 45px rgb(35 55 85 / 9%);
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 36px;
+  color: var(--navy-950);
+  font-family: Manrope, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  text-decoration: none;
+}
+
+.auth-brand > span:last-child > span {
+  color: var(--blue-600);
+}
+
+.auth-brand-mark {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  place-items: center;
+  border-radius: 11px;
+  background: #416cdd;
+  color: #fff;
+  font-size: 21px;
+}
+
+.auth-heading {
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+.auth-heading h1 {
+  margin: 9px 0;
+  color: var(--navy-950);
+  font-family: Manrope, sans-serif;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.auth-heading p {
+  margin: 0;
+  color: #8995a7;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.auth-form {
+  display: grid;
+  gap: 19px;
+}
+
+.auth-field {
+  display: grid;
+  gap: 8px;
+}
+
+.auth-field label {
+  color: #344258;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.auth-field input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid #dfe5ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #24344d;
+  font-size: 13px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.auth-field input::placeholder {
+  color: #a5afbd;
+}
+
+.auth-field input:focus {
+  border-color: #4774e8;
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(71 116 232 / 12%);
+}
+
+.auth-field input:disabled {
+  background: #f5f7fa;
+  cursor: not-allowed;
+}
+
+.auth-submit {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 5px;
+  border: none;
+  border-radius: 8px;
+  background: #416cdd;
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.auth-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #335fcf;
+}
+
+.auth-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.auth-error {
+  margin-bottom: 18px;
+  padding: 11px 13px;
+  border: 1px solid #f5c9d0;
+  border-radius: 8px;
+  background: #fff0f2;
+  color: #bd4358;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.auth-switch {
+  margin: 25px 0 0;
+  color: #8995a7;
+  font-size: 12px;
+  text-align: center;
+}
+
+.auth-switch a {
+  color: #416cdd;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-switch a:hover {
+  text-decoration: underline;
+}
+
+.auth-loading {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  background: #f4f6fb;
+  color: #52627a;
+  font-size: 14px;
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 28px 21px;
+  }
+
+  .auth-heading h1 {
+    font-size: 22px;
+  }
+}
+
+.topbar-profile {
+  position: relative;
+}
+
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 100;
+  width: 230px;
+  padding: 12px;
+  border: 1px solid #e8edf5;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgb(35 55 85 / 12%);
+}
+
+.profile-dropdown-info {
+  display: grid;
+  gap: 5px;
+  padding: 7px 8px 13px;
+  overflow-wrap: anywhere;
+}
+
+.profile-dropdown-info strong {
+  color: #24344d;
+  font-size: 13px;
+}
+
+.profile-dropdown-info span {
+  color: #8995a7;
+  font-size: 11px;
+}
+
+.profile-logout {
+  width: 100%;
+  padding: 10px 8px;
+  border: none;
+  border-top: 1px solid #edf0f5;
+  background: transparent;
+  color: #d04455;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.profile-logout:hover {
+  background: #fff4f5;
+}
