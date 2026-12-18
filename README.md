@@ -292,26 +292,26 @@ npm run build
 
 ## 9. Screenshots and Demonstration
 
-Add screenshots of the actual running application in this section.
+## Screenshots
 
-Suggested screenshots:
+### Login
+![Login](docs/screenshots/login.png)
 
-1. Registration and Login.
-2. Main Dashboard.
-3. Job Applications Management.
-4. Application Details or Form.
-5. Interview Calendar.
-6. Activity History.
+### Dashboard
+![Dashboard](docs/screenshots/dashboard.png)
 
-Store screenshots in a folder such as `docs/screenshots/` and link them here.
+### Applications
+![Applications](docs/screenshots/applications.png)
 
-Example:
+### Interview Calendar
+![Interviews](docs/screenshots/interviews.png)
 
-```markdown
-![JobTrack Dashboard](docs/screenshots/dashboard.png)
-```
+### Activity History
+![Activity](docs/screenshots/activity.png)
 
-**Live Demo:** Add a deployed application URL here if available.
+### Application Form
+![Form](docs/screenshots/applicationform.png)
+
 
 ## 10. AI Development Experience – Code0
 
