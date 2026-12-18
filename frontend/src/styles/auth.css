@@ -9,7 +9,7 @@
   padding: 30px 18px;
   background:
     radial-gradient(circle at 10% 10%, #e5ecff 0, transparent 35%),
-    linear-gradient(135deg, #f4f6fb, #eaf0ff);
+    linear-gradient(135deg, #879edf, #ecf2ff);
 }
 
 .auth-card {
@@ -18,7 +18,7 @@
   padding: 38px;
   border: 1px solid #edf0f5;
   border-radius: 18px;
-  background: #fff;
+  background: #ffffff;
   box-shadow: 0 15px 45px rgb(35 55 85 / 9%);
 }
 

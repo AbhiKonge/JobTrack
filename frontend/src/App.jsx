@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import ActivityPage from './components/ActivityPage.jsx';
 import ActivityTimeline from './components/ActivityTimeline.jsx';
 import ApplicationsTable from './components/ApplicationsTable.jsx';
@@ -73,6 +73,31 @@ function App() {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
+  const previousUserId = useRef(user?.id);
+
+useEffect(() => {
+  if (previousUserId.current === user?.id) {
+    return;
+  }
+
+  previousUserId.current = user?.id;
+
+  setApplications([]);
+  setAllApplications([]);
+  setInterviews([]);
+  setActivity([]);
+  setActivityPage(1);
+  setDialog(null);
+  setNotice('');
+  setLoadError('');
+  setSummaryError('');
+  setActivityError('');
+  setInterviewError('');
+  setReloadKey((key) => key + 1);
+  setActivityReloadKey((key) => key + 1);
+  setInterviewReloadKey((key) => key + 1);
+}, [user?.id]);
+
   useEffect(() => {
     const timeout = window.setTimeout(() => setSearch(searchInput.trim()), 250);
     return () => window.clearTimeout(timeout);
@@ -87,7 +112,10 @@ function App() {
         if (current) setAllApplications(records);
       })
       .catch((error) => {
-        if (current) setSummaryError(error.message);
+        if (current) {
+          setAllApplications([]);
+          setSummaryError(error.message);
+        }
       });
 
     return () => { current = false; };
@@ -105,7 +133,10 @@ function App() {
         if (current) setApplications(records);
       })
       .catch((error) => {
-        if (current) setLoadError(error.message);
+        if (current) {
+          setApplications([]);
+          setLoadError(error.message);
+        }
       })
       .finally(() => {
         if (current) setLoading(false);
@@ -130,7 +161,16 @@ function App() {
         }
       })
       .catch((error) => {
-        if (current) setActivityError(error.message);
+        if (current) {
+          setActivity([]);
+          setActivityPagination({
+            page: 1,
+            limit,
+            total: 0,
+            totalPages: 0,
+          });
+          setActivityError(error.message);
+        }
       })
       .finally(() => {
         if (current) setActivityLoading(false);
@@ -149,7 +189,10 @@ function App() {
         if (current) setInterviews(records);
       })
       .catch((error) => {
-        if (current) setInterviewError(error.message);
+        if (current) {
+          setInterviews([]);
+          setInterviewError(error.message);
+        }
       })
       .finally(() => {
         if (current) setInterviewLoading(false);
@@ -269,7 +312,14 @@ function App() {
 
   return (
     <div className="app-shell">
-      <Sidebar activePage={activePage === 'Activity' ? 'Dashboard' : activePage} onNavigate={navigate} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <Sidebar
+        activePage={activePage === 'Activity' ? 'Dashboard' : activePage}
+        onNavigate={navigate}
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        user={user}
+        applicationCount={allApplications.length}
+      />
       <main className="main-content">
         <Topbar
   onMenuClick={() => setSidebarOpen(true)}

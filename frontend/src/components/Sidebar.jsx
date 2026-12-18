@@ -2,13 +2,22 @@ import Icon from './Icon.jsx';
 
 const navigation = [
   { label: 'Dashboard', icon: 'grid' },
-  { label: 'My Applications', icon: 'briefcase', count: '48' },
+  { label: 'My Applications', icon: 'briefcase' },
   { label: 'Add Application', icon: 'plus' },
   { label: 'Analytics', icon: 'chart' },
   { label: 'Calendar', icon: 'calendar' },
 ];
 
-function Sidebar({ activePage, onNavigate, isOpen, onClose }) {
+function Sidebar({ activePage, onNavigate, isOpen, onClose, user, applicationCount }) {
+  const displayName = user?.name?.trim() || 'User';
+
+  const initials =
+    displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('') || 'U';
   return (
     <>
       {isOpen && <button className="sidebar-backdrop" aria-label="Close navigation" onClick={onClose} />}
@@ -19,8 +28,11 @@ function Sidebar({ activePage, onNavigate, isOpen, onClose }) {
         </a>
 
         <div className="workspace-switcher">
-          <span className="workspace-avatar">A</span>
-          <span className="workspace-copy"><strong>Abhishek's space</strong><small>Personal workspace</small></span>
+          <span className="workspace-avatar">{initials[0]}</span>
+          <span className="workspace-copy">
+            <strong>{displayName}'s space</strong>
+            <small>Personal workspace</small>
+          </span>
           <Icon name="down" size={16} className="muted-icon" />
         </div>
 
@@ -30,7 +42,9 @@ function Sidebar({ activePage, onNavigate, isOpen, onClose }) {
             <button key={item.label} className={`nav-item ${activePage === item.label ? 'nav-item--active' : ''}`} onClick={() => { onNavigate(item.label); onClose(); }}>
               <Icon name={item.icon} size={19} />
               <span>{item.label}</span>
-              {item.count && <span className="nav-count">{item.count}</span>}
+              {item.label === 'My Applications' && (
+                <span className="nav-count">{applicationCount}</span>
+              )}
             </button>
           ))}
         </nav>
@@ -42,12 +56,13 @@ function Sidebar({ activePage, onNavigate, isOpen, onClose }) {
           <p>Keep your applications organized and your next opportunity close.</p>
           <button onClick={() => onNavigate('Analytics')}>Explore insights <Icon name="arrow" size={14} /></button>
         </div>
-        <button className={`nav-item settings-link ${activePage === 'Settings' ? 'nav-item--active' : ''}`} onClick={() => onNavigate('Settings')}>
-          <Icon name="settings" size={19} /><span>Settings</span>
-        </button>
+        
         <button className="sidebar-profile" onClick={() => onNavigate('Profile')}>
-          <span className="profile-avatar">AK</span>
-          <span className="profile-copy"><strong>Abhishek Konge</strong><small>Free plan</small></span>
+          <span className="profile-avatar">{initials}</span>
+          <span className="profile-copy">
+            <strong>{displayName}</strong>
+            <small>Free plan</small>
+          </span>
           <Icon name="more" size={19} className="muted-icon" />
         </button>
       </aside>
