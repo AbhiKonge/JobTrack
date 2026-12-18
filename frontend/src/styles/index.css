@@ -60,7 +60,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .sidebar-backdrop { display: none; }
 
 .main-content { min-height: 100vh; margin-left: 254px; }
-.topbar { display: flex; min-height: 100px; align-items: center; justify-content: space-between; gap: 20px; padding: 19px clamp(24px, 4vw, 54px); border-bottom: 1px solid #edf0f5; background: rgb(255 255 255 / 94%); }
+.topbar { display: flex; min-height: 100px; align-items: center; justify-content: space-between; gap: 20px; padding: 19px clamp(24px, 4vw, 54px); border-bottom: 1px solid #edf0f5; background: #bdcaea; }
 .greeting > p { margin: 0 0 5px; color: #96a1b2; font-size: 10px; font-weight: 600; letter-spacing: .025em; }
 .greeting h1 { margin: 0; color: var(--navy-950); font-family: Manrope, 'DM Sans', sans-serif; font-size: clamp(18px, 2vw, 22px); font-weight: 700; letter-spacing: -.6px; }
 .greeting h1 span { font-size: 17px; }
@@ -330,4 +330,98 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
   .confirmation-dialog { align-self: center; }
   .confirmation-dialog .dialog-actions { flex-direction: column-reverse; }
   .confirmation-dialog .dialog-actions button { width: 100%; }
+}
+
+/* Application activity history */
+.activity-state { margin: 0 18px 15px; color: #8f9bad; font-size: 10px; line-height: 1.6; }
+.activity-state--error { display: grid; gap: 8px; color: #a45560; }
+.activity-page-list { padding: 13px 20px 0; }
+.activity-page-list .activity-item { padding: 0 0 19px; }
+.activity-history { display: grid; gap: 18px; }
+.activity-history-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; }
+.activity-history-heading h2 { margin: 5px 0 4px; color: var(--navy-950); font-family: Manrope, sans-serif; font-size: 21px; letter-spacing: -.45px; }
+.activity-history-heading p { margin: 0; color: #8a96a9; font-size: 11px; }
+.activity-history-heading .secondary-button { gap: 7px; }
+.activity-history-heading .secondary-button svg { transform: rotate(180deg); }
+.activity-history-panel { padding-bottom: 12px; }
+.activity-history-summary { display: flex; align-items: center; justify-content: space-between; padding: 15px 20px 11px; border-bottom: 1px solid #f1f3f7; }
+.activity-history-summary strong { color: #43536a; font-size: 11px; }
+.activity-pagination { display: flex; align-items: center; justify-content: center; gap: 13px; padding: 10px 18px 3px; color: #8995a7; font-size: 10px; }
+.activity-pagination .secondary-button { min-height: 32px; }
+.activity-pagination .secondary-button:disabled { cursor: default; opacity: .5; }
+
+@media (max-width: 640px) {
+  .activity-state { margin-right: 14px; margin-left: 14px; }
+  .activity-page-list { padding-right: 14px; padding-left: 14px; }
+  .activity-history-heading { align-items: flex-start; flex-direction: column; }
+  .activity-history-heading .secondary-button { align-self: flex-start; }
+  .activity-history-heading h2 { font-size: 19px; }
+  .activity-history-summary { padding-right: 14px; padding-left: 14px; }
+  .activity-pagination { gap: 8px; }
+}
+
+/* Interview scheduling and calendar */
+.interview-company-mark { background: #eaf0ff; color: #416cdd; }
+.interview-item { align-items: flex-start; }
+.interview-copy { align-self: center; }
+.interview-copy .interview-type { justify-self: start; }
+.interview-actions { display: flex; flex: 0 0 auto; gap: 3px; }
+.interview-actions .quiet-icon-button { width: 27px; height: 27px; border-color: transparent; background: transparent; }
+.interview-actions .quiet-icon-button:hover { border-color: #e6ebf3; background: #f5f7fb; }
+.interview-actions .interview-delete-button:hover { color: #d35c6c; }
+.interview-empty { display: grid; justify-items: center; padding: 10px 20px 18px; text-align: center; }
+.interview-empty-icon { display: grid; width: 38px; height: 38px; margin-bottom: 9px; place-items: center; border-radius: 11px; background: #eaf0ff; color: #5275d2; }
+.interview-empty > strong { color: #43536a; font-size: 10px; }
+.interview-empty > p { max-width: 220px; margin: 5px 0 9px; color: #8f9bad; font-size: 9px; line-height: 1.5; }
+.interview-empty .text-button { gap: 2px; }
+.interview-empty .text-button svg { transform: rotate(90deg); }
+.form-hint { color: #8f9bad; font-size: 9px; font-weight: 400; }
+.calendar-page-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.calendar-page-actions .secondary-button { gap: 6px; }
+.calendar-page-actions .secondary-button svg { transform: rotate(180deg); }
+.calendar-panel { padding-bottom: 14px; }
+.calendar-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 19px 15px; }
+.calendar-toolbar h3 { margin: 0; color: #24344d; font-family: Manrope, sans-serif; font-size: 15px; }
+.calendar-toolbar > div:first-child > span { display: block; margin-top: 4px; color: #929eaf; font-size: 10px; }
+.calendar-month-controls { display: flex; align-items: center; gap: 7px; }
+.calendar-month-controls .quiet-icon-button { width: 31px; height: 31px; }
+.calendar-month-controls .secondary-button { min-height: 31px; }
+.calendar-prev { transform: rotate(180deg); }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid #edf0f5; border-left: 1px solid #edf0f5; }
+.calendar-weekday { padding: 10px 8px; border-right: 1px solid #edf0f5; border-bottom: 1px solid #edf0f5; background: #fafbfc; color: #929eaf; font-size: 9px; font-weight: 700; text-align: center; text-transform: uppercase; }
+.calendar-day { min-width: 0; min-height: 105px; padding: 7px; border-right: 1px solid #edf0f5; border-bottom: 1px solid #edf0f5; }
+.calendar-day--outside { background: #fafbfc; }
+.calendar-day--outside .calendar-day-number { color: #bac2cf; }
+.calendar-day-number { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; color: #5e6d83; font-size: 10px; }
+.calendar-day-number--today { background: #416cdd; color: #fff; font-weight: 700; }
+.calendar-day-events { display: grid; gap: 3px; margin-top: 3px; }
+.calendar-event-row { display: flex; min-width: 0; align-items: stretch; gap: 2px; }
+.calendar-event { display: grid; min-width: 0; gap: 1px; padding: 4px 5px; overflow: hidden; border: 0; border-radius: 5px; background: #eaf0ff; color: #4569c3; cursor: pointer; font-size: 8px; text-align: left; }
+.calendar-event:hover { background: #dce6ff; }
+.calendar-event-row .calendar-event { flex: 1; }
+.calendar-event-delete { display: grid; width: 17px; flex: 0 0 auto; place-items: center; padding: 0; border: 0; border-radius: 4px; background: #fff0f2; color: #c96d7a; cursor: pointer; }
+.calendar-event-delete:hover { background: #fbe1e5; }
+.calendar-event time { font-size: 7px; font-weight: 700; }
+.calendar-event span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.calendar-overflow { color: #7d8ba1; font-size: 8px; }
+.calendar-empty { margin: 13px 18px 0; color: #8f9bad; font-size: 10px; }
+
+@media (max-width: 640px) {
+  .interview-item { gap: 7px; padding: 9px; }
+  .interview-copy > strong { white-space: normal; line-height: 1.45; }
+  .interview-actions { margin-left: auto; }
+  .interview-actions .quiet-icon-button { width: 25px; height: 25px; }
+  .calendar-page-actions { width: 100%; }
+  .calendar-page-actions .secondary-button, .calendar-page-actions .primary-button { flex: 1; padding-right: 8px; padding-left: 8px; font-size: 9px; }
+  .calendar-toolbar { align-items: flex-start; padding: 14px 12px; }
+  .calendar-toolbar h3 { font-size: 13px; }
+  .calendar-month-controls { gap: 4px; }
+  .calendar-month-controls .quiet-icon-button { width: 27px; height: 27px; }
+  .calendar-month-controls .secondary-button { min-height: 27px; padding: 0 8px; font-size: 9px; }
+  .calendar-weekday { padding: 8px 2px; font-size: 7px; }
+  .calendar-day { min-height: 76px; padding: 3px; }
+  .calendar-day-number { width: 20px; height: 20px; font-size: 8px; }
+  .calendar-event { padding: 3px; font-size: 7px; }
+  .calendar-event time { font-size: 6px; }
+  .calendar-overflow { font-size: 7px; }
 }

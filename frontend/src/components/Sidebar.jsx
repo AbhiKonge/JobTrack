@@ -5,6 +5,7 @@ const navigation = [
   { label: 'My Applications', icon: 'briefcase', count: '48' },
   { label: 'Add Application', icon: 'plus' },
   { label: 'Analytics', icon: 'chart' },
+  { label: 'Calendar', icon: 'calendar' },
 ];
 
 function Sidebar({ activePage, onNavigate, isOpen, onClose }) {

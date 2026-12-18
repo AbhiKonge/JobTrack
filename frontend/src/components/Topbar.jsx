@@ -9,7 +9,7 @@ function Topbar({ onMenuClick, searchValue, onSearch }) {
       <button className="mobile-menu icon-button" onClick={onMenuClick} aria-label="Open navigation"><Icon name="menu" /></button>
       <div className="greeting">
         <p>Thursday, December 17, 2026</p>
-        <h1>Good morning, Abhishek! <span>☀️</span></h1>
+        <h1>Hello, Abhishek!</h1>
       </div>
       <div className="topbar-actions">
         <button

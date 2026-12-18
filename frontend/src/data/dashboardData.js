@@ -27,14 +27,3 @@ export function getStatusDistribution(applications) {
     color: status.color,
   }));
 }
-
-export const recentActivity = [
-  { title: 'Interview scheduled', detail: 'Product Designer at Linear', time: '2 hours ago', icon: 'calendar', tone: 'amber' },
-  { title: 'Application viewed', detail: 'Frontend Engineer at Vercel', time: 'Yesterday', icon: 'eye', tone: 'blue' },
-  { title: 'New application added', detail: 'UX Engineer at Stripe', time: '2 days ago', icon: 'send', tone: 'violet' },
-];
-
-export const upcomingInterviews = [
-  { company: 'Linear', mark: 'L', color: 'linear', role: 'Product Designer', date: 'Tomorrow', time: '10:30 AM', type: 'Video call' },
-  { company: 'Notion', mark: 'N', color: 'notion', role: 'Product Designer', date: 'Mon, Dec 21', time: '2:00 PM', type: 'Recruiter screen' },
-];

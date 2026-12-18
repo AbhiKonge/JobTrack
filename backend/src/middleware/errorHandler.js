@@ -11,7 +11,7 @@ export function errorHandler(error, _request, response, next) {
     const details = Object.fromEntries(
       Object.entries(error.errors).map(([field, value]) => [field, value.message]),
     );
-    return response.status(400).json({ message: 'Application validation failed.', details });
+    return response.status(400).json({ message: 'Record validation failed.', details });
   }
   if (error.name === 'CastError') {
     return response.status(400).json({ message: 'A supplied value has an invalid format.' });
