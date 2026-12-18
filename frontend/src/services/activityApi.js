@@ -8,7 +8,9 @@ const activityApi = {
 
     let response;
     try {
-      response = await fetch(`${activitiesUrl}?${query}`);
+      response = await fetch(`${activitiesUrl}?${query}`, {
+  credentials: 'include',
+});
     } catch {
       throw new Error('Could not reach JobTrack. Check that the API server is running.');
     }

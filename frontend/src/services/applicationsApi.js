@@ -5,8 +5,9 @@ async function request(path = '', options = {}) {
   let response;
   try {
     response = await fetch(`${applicationsUrl}${path}`, {
-      ...options,
-      headers: {
+  ...options,
+  credentials: 'include',
+  headers: {
         ...(options.body ? { 'Content-Type': 'application/json' } : {}),
         ...options.headers,
       },

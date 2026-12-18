@@ -15,9 +15,31 @@ import UpcomingInterviews from './components/UpcomingInterviews.jsx';
 import activityApi from './services/activityApi.js';
 import applicationsApi from './services/applicationsApi.js';
 import interviewsApi from './services/interviewsApi.js';
+import { useAuth } from './auth/AuthContext.jsx';
 import { getApplicationStats, getStatusDistribution } from './data/dashboardData.js';
 
 function App() {
+  const { user, logout } = useAuth();
+
+
+  useEffect(() => {
+  setApplications([]);
+  setAllApplications([]);
+  setInterviews([]);
+  setActivity([]);
+  setActivityPage(1);
+  setDialog(null);
+  setNotice('');
+  setLoadError('');
+  setSummaryError('');
+  setActivityError('');
+  setInterviewError('');
+  setReloadKey((key) => key + 1);
+  setActivityReloadKey((key) => key + 1);
+  setInterviewReloadKey((key) => key + 1);
+}, [user?.id]);
+
+
   const [activePage, setActivePage] = useState('Dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [applications, setApplications] = useState([]);
@@ -249,7 +271,13 @@ function App() {
     <div className="app-shell">
       <Sidebar activePage={activePage === 'Activity' ? 'Dashboard' : activePage} onNavigate={navigate} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <main className="main-content">
-        <Topbar onMenuClick={() => setSidebarOpen(true)} searchValue={searchInput} onSearch={setSearchInput} />
+        <Topbar
+  onMenuClick={() => setSidebarOpen(true)}
+  searchValue={searchInput}
+  onSearch={setSearchInput}
+  user={user}
+  onLogout={logout}
+/>
         <div className="dashboard-content">
           {activePage === 'Activity' ? (
             <ActivityPage
